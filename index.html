@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Office Ops Hub | Ekip & Operasyon Merkezi</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+            <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+            <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+            <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+          </svg>
+        </div>
+        <div>
+          <h1>Smart Office Ops Hub</h1>
+          <span class="subtitle">Sıfır Kurulum • Canlı Ekip & Operasyon Panosu</span>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="search-box">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input type="text" id="searchInput" placeholder="Görev, etiket veya sorumlu ara..." />
+        </div>
+
+        <button class="btn btn-secondary" id="exportBtn" title="Panoyu JSON olarak indir">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          <span>Dışa Aktar</span>
+        </button>
+
+        <label class="btn btn-secondary file-label" title="JSON yedeği yükle">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="17 8 12 3 7 8"></polyline>
+            <line x1="12" y1="3" x2="12" y2="15"></line>
+          </svg>
+          <span>İçe Aktar</span>
+          <input type="file" id="importInput" accept=".json" hidden />
+        </label>
+
+        <button class="btn btn-icon" id="themeToggle" title="Açık / Koyu Tema Değiştir" aria-label="Tema Değiştir">
+          <svg id="sunIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+        </button>
+
+        <button class="btn btn-primary" id="newTaskBtn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+          <span>Yeni Görev</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Live Metrics Bar -->
+    <section class="metrics-grid" aria-label="Canlı Operasyon Özeti">
+      <div class="metric-card">
+        <div class="metric-info">
+          <span class="metric-label">Toplam Aktif İş</span>
+          <strong class="metric-value" id="statTotal">0</strong>
+          <span class="metric-sub" id="statActiveSub">0 devam eden süreç</span>
+        </div>
+        <div class="ring-wrap">
+          <svg class="progress-ring" width="56" height="56">
+            <circle class="ring-bg" cx="28" cy="28" r="22"></circle>
+            <circle class="ring-fill ring-blue" id="ringTotal" cx="28" cy="28" r="22"></circle>
+          </svg>
+          <span class="ring-text" id="pctTotal">100%</span>
+        </div>
+      </div>
+
+      <div class="metric-card">
+        <div class="metric-info">
+          <span class="metric-label">Tamamlanma Oranı</span>
+          <strong class="metric-value" id="statDone">0</strong>
+          <span class="metric-sub">Hedef: %85 sprint başarısı</span>
+        </div>
+        <div class="ring-wrap">
+          <svg class="progress-ring" width="56" height="56">
+            <circle class="ring-bg" cx="28" cy="28" r="22"></circle>
+            <circle class="ring-fill ring-green" id="ringDone" cx="28" cy="28" r="22"></circle>
+          </svg>
+          <span class="ring-text" id="pctDone">0%</span>
+        </div>
+      </div>
+
+      <div class="metric-card">
+        <div class="metric-info">
+          <span class="metric-label">Onay / İnceleme Bekleyen</span>
+          <strong class="metric-value" id="statReview">0</strong>
+          <span class="metric-sub">Yönetici veya ekip kontrolü</span>
+        </div>
+        <div class="ring-wrap">
+          <svg class="progress-ring" width="56" height="56">
+            <circle class="ring-bg" cx="28" cy="28" r="22"></circle>
+            <circle class="ring-fill ring-amber" id="ringReview" cx="28" cy="28" r="22"></circle>
+          </svg>
+          <span class="ring-text" id="pctReview">0%</span>
+        </div>
+      </div>
+
+      <div class="metric-card focus-card">
+        <div class="metric-info">
+          <span class="metric-label">Odak & Toplantı Sayacı</span>
+          <strong class="metric-value timer-display" id="timerDisplay">25:00</strong>
+          <div class="timer-controls">
+            <button class="chip-btn" id="timerStartBtn">Başlat</button>
+            <button class="chip-btn" id="timerResetBtn">Sıfırla</button>
+          </div>
+        </div>
+        <div class="focus-badge">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <polyline points="12 6 12 12 16 14"></polyline>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Workspace -->
+    <main class="workspace">
+      <!-- Kanban Board -->
+      <section class="board-section">
+        <div class="section-header">
+          <div class="filter-pills" id="priorityFilters">
+            <button class="pill active" data-priority="all">Tümü</button>
+            <button class="pill" data-priority="high">Yüksek Öncelik</button>
+            <button class="pill" data-priority="medium">Orta</button>
+            <button class="pill" data-priority="low">Düşük</button>
+          </div>
+          <button class="btn-text" id="resetDemoBtn" title="Varsayılan örnek verilere dön">Örnek Verileri Sıfırla</button>
+        </div>
+
+        <div class="kanban-grid">
+          <div class="kanban-col" data-status="todo">
+            <div class="col-header">
+              <div class="col-title">
+                <span class="dot dot-slate"></span>
+                <h2>Yapılacaklar</h2>
+              </div>
+              <span class="col-count" id="count-todo">0</span>
+            </div>
+            <div class="task-list" id="col-todo"></div>
+          </div>
+
+          <div class="kanban-col" data-status="progress">
+            <div class="col-header">
+              <div class="col-title">
+                <span class="dot dot-blue"></span>
+                <h2>Devam Ediyor</h2>
+              </div>
+              <span class="col-count" id="count-progress">0</span>
+            </div>
+            <div class="task-list" id="col-progress"></div>
+          </div>
+
+          <div class="kanban-col" data-status="review">
+            <div class="col-header">
+              <div class="col-title">
+                <span class="dot dot-amber"></span>
+                <h2>İncelemede</h2>
+              </div>
+              <span class="col-count" id="count-review">0</span>
+            </div>
+            <div class="task-list" id="col-review"></div>
+          </div>
+
+          <div class="kanban-col" data-status="done">
+            <div class="col-header">
+              <div class="col-title">
+                <span class="dot dot-green"></span>
+                <h2>Tamamlandı</h2>
+              </div>
+              <span class="col-count" id="count-done">0</span>
+            </div>
+            <div class="task-list" id="col-done"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Sidebar: Team Announcements & Quick Notes -->
+      <aside class="side-panel">
+        <div class="panel-card">
+          <div class="panel-header">
+            <h3>Ekip Duyuruları</h3>
+            <button class="btn-small" id="addNoticeBtn">+ Duyuru</button>
+          </div>
+          <div class="notice-list" id="noticeList"></div>
+        </div>
+
+        <div class="panel-card">
+          <div class="panel-header">
+            <h3>Hızlı Ofis Notları</h3>
+            <span class="save-badge" id="noteSavedStatus">Otomatik kaydedildi</span>
+          </div>
+          <textarea id="quickNotes" rows="6" placeholder="Toplantı notlarını, paylaşılacak linkleri veya günlük hatırlatmaları buraya yazın..."></textarea>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Task Modal -->
+  <div class="modal-backdrop" id="taskModal" hidden>
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="modalTitle">Yeni Görev Oluştur</h3>
+        <button class="close-btn" id="closeTaskModal">&times;</button>
+      </div>
+      <form id="taskForm">
+        <input type="hidden" id="taskId" />
+        <div class="form-group">
+          <label for="taskTitleInput">Görev Başlığı *</label>
+          <input type="text" id="taskTitleInput" required placeholder="Örn: Q4 Sunum Raporunun Hazırlanması" />
+        </div>
+        <div class="form-group">
+          <label for="taskDescInput">Açıklama</label>
+          <textarea id="taskDescInput" rows="3" placeholder="Kısa detay veya teslim kriteri..."></textarea>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="taskStatusInput">Durum</label>
+            <select id="taskStatusInput">
+              <option value="todo">Yapılacaklar</option>
+              <option value="progress">Devam Ediyor</option>
+              <option value="review">İncelemede</option>
+              <option value="done">Tamamlandı</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="taskPriorityInput">Öncelik</label>
+            <select id="taskPriorityInput">
+              <option value="high">Yüksek</option>
+              <option value="medium" selected>Orta</option>
+              <option value="low">Düşük</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="taskAssigneeInput">Sorumlu Kişi / Birim</label>
+            <input type="text" id="taskAssigneeInput" placeholder="Örn: Ahmet Y. / Operasyon" />
+          </div>
+          <div class="form-group">
+            <label for="taskTagInput">Etiket</label>
+            <input type="text" id="taskTagInput" placeholder="Örn: Rapor, Sunum, IT" />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="cancelTaskBtn">İptal</button>
+          <button type="submit" class="btn btn-primary">Kaydet</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Notice Modal -->
+  <div class="modal-backdrop" id="noticeModal" hidden>
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h3>Yeni Duyuru Ekle</h3>
+        <button class="close-btn" id="closeNoticeModal">&times;</button>
+      </div>
+      <form id="noticeForm">
+        <div class="form-group">
+          <label for="noticeTitleInput">Duyuru Başlığı *</label>
+          <input type="text" id="noticeTitleInput" required placeholder="Örn: Haftalık Değerlendirme Toplantısı" />
+        </div>
+        <div class="form-group">
+          <label for="noticeBodyInput">İçerik *</label>
+          <textarea id="noticeBodyInput" rows="3" required placeholder="Saat 14:00'te Toplantı Odası B'de bir araya geliyoruz."></textarea>
+        </div>
+        <div class="form-group checkbox-row">
+          <input type="checkbox" id="noticePinInput" />
+          <label for="noticePinInput">Üste sabitle (Önemli duyuru)</label>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="cancelNoticeBtn">İptal</button>
+          <button type="submit" class="btn btn-primary">Yayınla</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script src="app.js"></script>
+</body>
+</html>
