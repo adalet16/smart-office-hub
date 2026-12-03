@@ -14,3 +14,4 @@ Ofis ortamları ve **GitHub Pages** için sıfır kurulumla çalışacak şekild
 1. GitHub'da yeni bir depo (**New repository**) oluşturun.
 2. ZIP içindeki `index.html`, `style.css`, `app.js` ve `README.md` dosyalarını doğrudan tarayıcıdan (**Add file > Upload files**) deponuza yükleyin.
 3. Deponun **Settings > Pages** sekmesinden `main` dalını seçip **Save** butonuna basın. Siteniz saniyeler içinde canlıya alınacaktır.
+<img width="1439" height="792" alt="image" src="https://github.com/user-attachments/assets/b5155f4d-da98-4eb6-b5a9-75c9852a1975" />
